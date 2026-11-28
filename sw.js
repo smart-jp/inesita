@@ -1,5 +1,5 @@
 // Cambia la versión cuando actualices el juego para forzar la recarga en el iPhone
-const CACHE = 'inesita-v3';
+const CACHE = 'inesita-v4';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'inesita-sprite.png', 'inesita-8bit.png'];
 

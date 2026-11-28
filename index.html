@@ -44,6 +44,13 @@ let safe = { t: 0, r: 0, b: 0, l: 0 };
 
 function resize() {
   SW = window.innerWidth; SH = window.innerHeight;
+  // iPhone como app (pantalla de inicio): iOS a veces informa una altura sin la barra de estado
+  // y el juego sale corrido hacia arriba. Ahí usamos el tamaño real de la pantalla.
+  if (navigator.standalone && window.screen) {
+    const portrait = window.innerHeight >= window.innerWidth;
+    const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+    SW = portrait ? a : b; SH = portrait ? b : a;
+  }
   DPR = Math.min(window.devicePixelRatio || 1, 3);
   cvs.style.width = SW + 'px'; cvs.style.height = SH + 'px';
   cvs.width = Math.round(SW * DPR); cvs.height = Math.round(SH * DPR);
@@ -63,6 +70,7 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+window.addEventListener('pageshow', () => { setTimeout(resize, 50); setTimeout(resize, 500); });
 
 /* ================= Imágenes ================= */
 function loadImg(src) { const i = new Image(); i.src = src; return i; }
