@@ -75,7 +75,26 @@ window.addEventListener('pageshow', () => { setTimeout(resize, 50); setTimeout(r
 /* ================= Imágenes ================= */
 function loadImg(src) { const i = new Image(); i.src = src; return i; }
 function ready(i) { return i.complete && i.naturalWidth > 0; }
-const IMG = { girl: loadImg('inesita-sprite.png'), portrait: loadImg('inesita-8bit.png') };
+const IMG = {
+  run: loadImg('sprite-run.png'), jump: loadImg('sprite-jump.png'), ride: loadImg('sprite-ride.png'),
+  portrait: loadImg('inesita-8bit.png'),
+};
+// Hojas de sprites (a 3x de resolución): n cuadros, tamaño de cada cuadro y x de la cabeza
+const SHEET = {
+  run: { n: 6, cw: 132, ch: 211, ax: 77.7 },
+  jump: { n: 1, cw: 154, ch: 221, ax: 95.8 },
+  ride: { n: 4, cw: 258, ch: 283, ax: 122.6 },
+};
+const SRES = 3;
+function drawSheet(name, frame, cx, bottom) {
+  const img = IMG[name], s = SHEET[name];
+  if (!ready(img)) return;
+  const f = ((frame % s.n) + s.n) % s.n;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img, f * s.cw, 0, s.cw, s.ch, cx - s.ax / SRES, bottom - s.ch / SRES, s.cw / SRES, s.ch / SRES);
+  ctx.restore();
+}
 
 /* ================= Sprites pixel-art ================= */
 const PAL = {
@@ -95,36 +114,7 @@ function makeSprite(rows) {
   });
   return c;
 }
-const HORSE_TOP = [
-  '.................MM.....',
-  '................MMBB....',
-  '...............MMBBBB...',
-  '...............MBBBKBB..',
-  '..............MMBBBBBBBn',
-  '..............MBBBB.BBnn',
-  '.............MMBBB......',
-  'MM...........MBBBB......',
-  'MMM.BBBBBBBBBBBBBB......',
-  '.MMBBBBBBBBBBBBBBB......',
-  '..MBBBBBBBBBBBBBBb......',
-  '...BBBBBBBBBBBBBbb......',
-  '...bBBBBBBBBBBBBb.......',
-];
 const SPR = {
-  horse1: makeSprite(HORSE_TOP.concat([
-    '...BB.bB.....BB.bB......',
-    '..BB...bB...BB...bB.....',
-    '..B.....bB..B.....bB....',
-    '.BB......B.BB......B....',
-    '.KK......KKKK......KK...',
-  ])),
-  horse2: makeSprite(HORSE_TOP.concat([
-    '....BBbB.....BBbB.......',
-    '....BB.bB....BB.bB......',
-    '....BB..B....BB..B......',
-    '....B...B....B...B......',
-    '...KK..KK...KK..KK......',
-  ])),
   shoe: makeSprite([
     'oo...oo',
     'YY...YY',
@@ -195,27 +185,9 @@ const SPR = {
 };
 function spr(img, x, y, s = 3) { ctx.drawImage(img, Math.round(x), Math.round(y), img.width * s, img.height * s); }
 
-/* Inesita: sprite 8-bit de 42x80; las piernas se animan por separado para que corra */
-const GS = 0.85, GW = 42, GH = 80, LEG = 50;
-const GIRL_W = Math.round(GW * GS), GIRL_H = Math.round(GH * GS);
-const HS = 3.6, HORSE_W = Math.round(24 * HS), HORSE_H = Math.round(18 * HS);
-const SEAT_X = 10 * HS, SEAT_Y = 9 * HS;                 // dónde se sienta Inesita
-const RIDER_UP = Math.round(LEG * GS - SEAT_Y);          // cuánto sobresale por encima del caballo
-const RIDE_H = HORSE_H + RIDER_UP;
-function drawGirl(x, y, mode, t) {
-  const img = IMG.girl; if (!ready(img)) return;
-  let lL = 0, lR = 0, bob = 0;
-  if (mode === 'run') {
-    const f = Math.floor(t) % 4;
-    if (f === 0) { lL = -4; bob = -1; } else if (f === 2) { lR = -4; bob = -1; }
-  } else if (mode === 'jump') { lL = -5; lR = -2; }
-  const half = GW / 2;
-  if (mode !== 'sit') {
-    ctx.drawImage(img, half, LEG, half, GH - LEG, x + half * GS, y + (LEG + lR) * GS, half * GS, (GH - LEG) * GS);
-    ctx.drawImage(img, 0, LEG, half, GH - LEG, x, y + (LEG + lL) * GS, half * GS, (GH - LEG) * GS);
-  }
-  ctx.drawImage(img, 0, 0, GW, LEG, x, y + bob * GS, GW * GS, LEG * GS);
-}
+/* Tamaño de la caja de colisión (unidades lógicas) */
+const GIRL_W = 30, GIRL_H = Math.round(SHEET.run.ch / SRES);
+const HORSE_W = 66, RIDE_H = Math.round(SHEET.ride.ch / SRES);
 
 /* ================= Sonido (WebAudio, se activa al primer toque) ================= */
 let actx = null;
@@ -378,7 +350,7 @@ function hurt(kind) {
 
 function updatePlayer(dt) {
   const p = player;
-  p.anim += dt * vel / 26;
+  p.anim += dt * vel / 22;
   if (p.inv > 0) p.inv -= dt;
   p.coyote = p.onGround ? 0.09 : p.coyote - dt;
   if (p.ride > 0) {
@@ -481,7 +453,7 @@ function update(dt) {
     if (c.x < -120 * c.s) { c.x = W + 60 + Math.random() * 120; c.y = 20 + Math.random() * Math.max(60, GROUND * 0.45); }
   }
 
-  if (state === 'title') { player.anim += dt * 140 / 26; }
+  if (state === 'title') { player.anim += dt * 12; }
 
   if (state === 'play') {
     speed = 270 + Math.min(300, dist * 0.022);
@@ -619,17 +591,17 @@ function drawPlayer() {
     ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, sY + 2, p.w * 0.45 - Math.min(10, hgt / 15), 4, 0, 0, Math.PI * 2); ctx.fill();
   }
   if (blinking && p.ride <= 0) return;
+  const bottom = p.y + p.h + 1;
   if (p.ride > 0) {
-    const hy = p.y + RIDER_UP;
-    const gal = !p.onGround ? 1 : Math.floor(p.anim / 1.5) % 2;
-    const dy = gal ? 0 : 2;
-    spr(gal ? SPR.horse1 : SPR.horse2, p.x, hy + dy, HS);
     if (blinking) ctx.globalAlpha = 0.5;
-    drawGirl(p.x + SEAT_X - GIRL_W / 2, hy + SEAT_Y - LEG * GS + dy, 'sit', 0);
+    const s = SHEET.ride;
+    // centra el cuadro del caballo sobre la caja de colisión
+    drawSheet('ride', p.onGround ? Math.floor(p.anim / 1.4) : 1, p.x + p.w / 2 - s.cw / SRES / 2 + s.ax / SRES, bottom);
     ctx.globalAlpha = 1;
+  } else if (!p.onGround && state !== 'title') {
+    drawSheet('jump', 0, p.x + p.w * 0.65, bottom + 2);
   } else {
-    const mode = state === 'title' ? 'run' : (!p.onGround ? 'jump' : 'run');
-    drawGirl(p.x, p.y, mode, p.anim);
+    drawSheet('run', Math.floor(p.anim), p.x + p.w * 0.65, bottom);
   }
 }
 

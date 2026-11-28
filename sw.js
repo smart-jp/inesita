@@ -1,7 +1,7 @@
 // Cambia la versión cuando actualices el juego para forzar la recarga en el iPhone
-const CACHE = 'inesita-v4';
+const CACHE = 'inesita-v5';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'inesita-sprite.png', 'inesita-8bit.png'];
+  'sprite-run.png', 'sprite-jump.png', 'sprite-ride.png', 'inesita-8bit.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
