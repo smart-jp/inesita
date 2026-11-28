@@ -47,11 +47,11 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 3);
   cvs.style.width = SW + 'px'; cvs.style.height = SH + 'px';
   cvs.width = Math.round(SW * DPR); cvs.height = Math.round(SH * DPR);
-  // Mundo lógico: al menos 420 x 360, llenando toda la pantalla (vertical u horizontal)
+  // Mundo lógico: al menos 370 x 360, llenando toda la pantalla (vertical u horizontal)
   SCALE = Math.min(SW / 370, SH / 360);
   W = SW / SCALE; H = SH / SCALE;
   GROUND = Math.round(H - Math.max(64, H * 0.2));
-  PX = Math.round(Math.min(110, W * 0.18));
+  PX = Math.round(Math.min(110, W * 0.16));
   const cs = getComputedStyle(safeEl);
   safe = {
     t: (parseFloat(cs.paddingTop) || 0) / SCALE,
@@ -64,12 +64,16 @@ function resize() {
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 
+/* ================= Imágenes ================= */
+function loadImg(src) { const i = new Image(); i.src = src; return i; }
+function ready(i) { return i.complete && i.naturalWidth > 0; }
+const IMG = { girl: loadImg('inesita-sprite.png'), portrait: loadImg('inesita-8bit.png') };
+
 /* ================= Sprites pixel-art ================= */
 const PAL = {
-  H: '#5a3418', h: '#c98a3e', S: '#d9925f', E: '#2b1d16', M: '#a5524a', C: '#e3262b',
-  T: '#5bb8e8', J: '#2c3e75', P: '#ff5fa2', B: '#3f6fd8',
-  R: '#e23b4e', W: '#ffffff', Y: '#ffd23f', G: '#3fae4a', g: '#2e8a3a', K: '#2a2a2a',
-  L: '#d8f3ff', D: '#9aa0a8', d: '#757b84', o: '#ff9f1c'
+  R: '#e23b4e', W: '#ffffff', Y: '#ffd23f', o: '#c98a1c', G: '#3fae4a', g: '#2e8a3a', K: '#2a2a2a',
+  L: '#d8f3ff', D: '#9aa0a8', d: '#757b84',
+  B: '#9a6233', b: '#7a4a22', M: '#3a2414', n: '#5a3a20'
 };
 function makeSprite(rows) {
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
@@ -83,54 +87,45 @@ function makeSprite(rows) {
   });
   return c;
 }
-// Inesita: gorra roja al revés, pelo castaño ondulado con puntas claras, camiseta celeste
-const HEAD = [
-  '......CCCCC.....',
-  '....CCCCCCCCC...',
-  '..CCCCCCCCCCC...',
-  '....HHHSSSSSH...',
-  '...HHHHSSSSSSS..',
-  '..HHHHHSSESSES..',
-  '..HHhHHSSESSES..',
-  '.HHHhHHSSSSSSSS.',
-  '.HhHHhHSSSSMSS..',
-  '.hHhHhHHSSSSS...',
-  '.h.hHhh.SSS.....',
+const HORSE_TOP = [
+  '.................MM.....',
+  '................MMBB....',
+  '...............MMBBBB...',
+  '...............MBBBKBB..',
+  '..............MMBBBBBBBn',
+  '..............MBBBB.BBnn',
+  '.............MMBBB......',
+  'MM...........MBBBB......',
+  'MMM.BBBBBBBBBBBBBB......',
+  '.MMBBBBBBBBBBBBBBB......',
+  '..MBBBBBBBBBBBBBBb......',
+  '...BBBBBBBBBBBBBbb......',
+  '...bBBBBBBBBBBBBb.......',
 ];
 const SPR = {
-  run1: makeSprite(HEAD.concat([
-    '..h.hTTWWWTT....',
-    '....TTTTTTTTT...',
-    '...STTTTTTTTS...',
-    '...STTTTTTTTS...',
-    '....TTTTTTTT....',
-    '....JJJJJJJJ....',
-    '....JJJ..JJJ....',
-    '....JJ....JJ....',
-    '...RWW....RWW...',
+  horse1: makeSprite(HORSE_TOP.concat([
+    '...BB.bB.....BB.bB......',
+    '..BB...bB...BB...bB.....',
+    '..B.....bB..B.....bB....',
+    '.BB......B.BB......B....',
+    '.KK......KKKK......KK...',
   ])),
-  run2: makeSprite(HEAD.concat([
-    '..h.hTTWWWTT....',
-    '....TTTTTTTTTS..',
-    '..STTTTTTTTT.S..',
-    '.S..TTTTTTTT....',
-    '....TTTTTTTT....',
-    '....JJJJJJJJ....',
-    '...JJJ....JJJ...',
-    '..JJ.......JJ...',
-    '.RWW.......RWW..',
+  horse2: makeSprite(HORSE_TOP.concat([
+    '....BBbB.....BBbB.......',
+    '....BB.bB....BB.bB......',
+    '....BB..B....BB..B......',
+    '....B...B....B...B......',
+    '...KK..KK...KK..KK......',
   ])),
-  jump: makeSprite(HEAD.concat([
-    '..h.hTTWWWTT.S..',
-    '....TTTTTTTTTS..',
-    '...STTTTTTTT....',
-    '...S.TTTTTTT....',
-    '....TTTTTTTT....',
-    '....JJJJJJJJ....',
-    '....JJJ..JJJ....',
-    '...RWW...JJ.....',
-    '.........RWW....',
-  ])),
+  shoe: makeSprite([
+    'oo...oo',
+    'YY...YY',
+    'YY...YY',
+    'YY...YY',
+    'YYY.YYY',
+    '.YYYYY.',
+    '..oYo..',
+  ]),
   bee1: makeSprite([
     '...LL.LL.',
     '...LLLLL.',
@@ -192,6 +187,28 @@ const SPR = {
 };
 function spr(img, x, y, s = 3) { ctx.drawImage(img, Math.round(x), Math.round(y), img.width * s, img.height * s); }
 
+/* Inesita: sprite 8-bit de 42x80; las piernas se animan por separado para que corra */
+const GS = 0.85, GW = 42, GH = 80, LEG = 50;
+const GIRL_W = Math.round(GW * GS), GIRL_H = Math.round(GH * GS);
+const HS = 3.6, HORSE_W = Math.round(24 * HS), HORSE_H = Math.round(18 * HS);
+const SEAT_X = 10 * HS, SEAT_Y = 9 * HS;                 // dónde se sienta Inesita
+const RIDER_UP = Math.round(LEG * GS - SEAT_Y);          // cuánto sobresale por encima del caballo
+const RIDE_H = HORSE_H + RIDER_UP;
+function drawGirl(x, y, mode, t) {
+  const img = IMG.girl; if (!ready(img)) return;
+  let lL = 0, lR = 0, bob = 0;
+  if (mode === 'run') {
+    const f = Math.floor(t) % 4;
+    if (f === 0) { lL = -4; bob = -1; } else if (f === 2) { lR = -4; bob = -1; }
+  } else if (mode === 'jump') { lL = -5; lR = -2; }
+  const half = GW / 2;
+  if (mode !== 'sit') {
+    ctx.drawImage(img, half, LEG, half, GH - LEG, x + half * GS, y + (LEG + lR) * GS, half * GS, (GH - LEG) * GS);
+    ctx.drawImage(img, 0, LEG, half, GH - LEG, x, y + (LEG + lL) * GS, half * GS, (GH - LEG) * GS);
+  }
+  ctx.drawImage(img, 0, 0, GW, LEG, x, y + bob * GS, GW * GS, LEG * GS);
+}
+
 /* ================= Sonido (WebAudio, se activa al primer toque) ================= */
 let actx = null;
 let muted = false;
@@ -217,6 +234,8 @@ const sfx = {
   jump2() { tone(640, 0.16, 'square', 0.05, 1300); },
   berry() { tone(988, 0.07, 'square', 0.04); tone(1319, 0.14, 'square', 0.04, null, 0.07); },
   heart() { [660, 880, 1100].forEach((f, i) => tone(f, 0.1, 'triangle', 0.08, null, i * 0.08)); },
+  horse() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'square', 0.05, null, i * 0.07)); },
+  clop(hi) { tone(hi ? 900 : 700, 0.04, 'triangle', 0.07); },
   stomp() { tone(320, 0.12, 'square', 0.06, 140); },
   hit() { tone(240, 0.3, 'sawtooth', 0.07, 70); },
   over() { [523, 392, 330, 262].forEach((f, i) => tone(f, 0.2, 'triangle', 0.09, null, i * 0.17)); },
@@ -225,22 +244,28 @@ const sfx = {
 function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 /* ================= Estado del juego ================= */
-const G = 2300, JUMP = 760, DJUMP = 660;
+const G = 2400, JUMP = 790, DJUMP = 690, RIDE_TIME = 8;
 let state = 'title'; // title | play | over | paused
 let player = null, obstacles = [], items = [], particles = [], popups = [], clouds = [];
-let speed = 0, dist = 0, scroll = 0, bonus = 0, score = 0, lives = 3, spawnTimer = 0;
+let speed = 0, vel = 0, dist = 0, scroll = 0, bonus = 0, score = 0, lives = 3, spawnTimer = 0;
 let shake = 0, T = 0, overAt = 0, newBest = false;
 let best = 0;
 try { best = parseInt(localStorage.getItem('inesita-best') || '0', 10) || 0; } catch (e) {}
 const input = { buffer: 0 };
 
 function newPlayer() {
-  return { x: PX, y: GROUND - 60, w: 48, h: 60, vy: 0, onGround: true, jumps: 0, coyote: 0, inv: 0, anim: 0 };
+  return { x: PX, y: GROUND - GIRL_H, w: GIRL_W, h: GIRL_H, vy: 0, onGround: true, jumps: 0, coyote: 0, inv: 0, anim: 0, ride: 0, clop: 0 };
+}
+function setRide(on) {
+  const p = player, bottom = p.y + p.h;
+  if (on) { p.ride = RIDE_TIME; p.w = HORSE_W; p.h = RIDE_H; }
+  else { p.ride = 0; p.w = GIRL_W; p.h = GIRL_H; }
+  p.y = bottom - p.h;
 }
 function startGame() {
   player = newPlayer();
   obstacles = []; items = []; particles = []; popups = [];
-  speed = 230; dist = 0; bonus = 0; score = 0; lives = 3; spawnTimer = 420; newBest = false;
+  speed = 270; dist = 0; bonus = 0; score = 0; lives = 3; spawnTimer = 380; newBest = false;
   state = 'play';
   sfx.start();
 }
@@ -250,38 +275,64 @@ function gameOver() {
   sfx.over(); vibrate(120);
 }
 
-/* ================= Generador de obstáculos ================= */
+/* ================= Generador de niveles ================= */
+const berry = (x, y) => items.push({ type: 'berry', x, y, w: 21, h: 24 });
+const shoe = (x, y) => items.push({ type: 'shoe', x, y, w: 21, h: 21 });
+const plat = (x, y, w) => obstacles.push({ type: 'plat', x, y, w });
+
 function spawn() {
-  const d = Math.min(1, dist / 9000);
+  const d = Math.min(1, dist / 14000);
   const X = W + 40;
   const r = Math.random();
   let w = 40;
-  if (r < 0.26) {
+  if (r < 0.18) {                                   // arbusto (a veces doble)
     obstacles.push({ type: 'bush', x: X, w: 36, h: 24 });
-    if (Math.random() < 0.5) items.push({ type: 'berry', x: X + 8, y: GROUND - 100, w: 21, h: 24 });
     w = 36;
-  } else if (r < 0.42) {
-    if (d > 0.12) { obstacles.push({ type: 'rock', x: X, w: 30, h: 36 }); w = 30; }
-    else { obstacles.push({ type: 'bush', x: X, w: 36, h: 24 }); w = 36; }
-  } else if (r < 0.66) {
-    w = Math.round(64 + Math.random() * 28 + d * 42);
+    if (d > 0.3 && Math.random() < 0.4) { obstacles.push({ type: 'bush', x: X + 66, w: 36, h: 24 }); w = 102; }
+    else if (Math.random() < 0.5) berry(X + 8, GROUND - 105);
+  } else if (r < 0.3) {                             // roca
+    obstacles.push({ type: 'rock', x: X, w: 30, h: 36 }); w = 30;
+  } else if (r < 0.46) {                            // hoyo (con fresas en arco)
+    w = Math.round(64 + Math.random() * 30 + d * 50);
     obstacles.push({ type: 'pit', x: X, w });
     for (let i = 0; i < 3; i++) {
       const fx = (i + 1) / 4;
-      items.push({ type: 'berry', x: X + w * fx - 10, y: GROUND - 70 - Math.sin(fx * Math.PI) * 50, w: 21, h: 24 });
+      berry(X + w * fx - 10, GROUND - 75 - Math.sin(fx * Math.PI) * 55);
     }
-  } else if (r < 0.84) {
-    const high = d > 0.2 && Math.random() < 0.45;
-    obstacles.push({ type: 'bee', x: X, w: 27, h: 18, baseY: high ? GROUND - 112 : GROUND - 40, bob: Math.random() * 6, vx: 50 });
+    if (d > 0.45 && Math.random() < 0.35) { obstacles.push({ type: 'bush', x: X + w + 70, w: 36, h: 24 }); w += 106; }
+  } else if (r < 0.62) {                            // abeja (baja: salta / alta: pasa por debajo)
+    const high = d > 0.12 && Math.random() < 0.45;
+    obstacles.push({ type: 'bee', x: X, w: 27, h: 18, baseY: high ? GROUND - 118 : GROUND - 42, bob: Math.random() * 6, vx: 50 + d * 50 });
     w = 60;
-  } else {
+  } else if (r < 0.74) {                            // plataforma flotante con fresas
+    w = Math.round(110 + Math.random() * 70);
+    const y = GROUND - 88 - Math.round(Math.random() * 18);
+    plat(X, y, w);
+    for (let i = 20; i < w - 20; i += 30) berry(X + i, y - 32);
+    if (Math.random() < 0.4) obstacles.push({ type: 'bush', x: X + w / 2 - 18, w: 36, h: 24 });
+  } else if (r < 0.84) {                            // hoyo grande con plataforma encima
+    w = Math.round(160 + Math.random() * 50 + d * 40);
+    obstacles.push({ type: 'pit', x: X, w });
+    const pw = Math.round(w * 0.6), py = GROUND - 92;
+    plat(X + (w - pw) / 2, py, pw);
+    berry(X + w / 2 - 10, py - 32);
+  } else if (r < 0.92) {                            // escalera de plataformas (doble salto) con premio
+    const y1 = GROUND - 90, y2 = GROUND - 175;
+    plat(X, y1, 110);
+    plat(X + 150, y2, 110);
+    for (let i = 0; i < 3; i++) berry(X + 165 + i * 30, y2 - 32);
+    if (player.ride <= 0 && Math.random() < 0.5) shoe(X + 50, y1 - 34);
+    w = 260;
+  } else {                                          // fila de fresas
     const n = 3 + Math.floor(Math.random() * 3);
-    const y = Math.random() < 0.5 ? GROUND - 34 : GROUND - 110;
-    for (let i = 0; i < n; i++) items.push({ type: 'berry', x: X + i * 30, y, w: 21, h: 24 });
+    const y = Math.random() < 0.5 ? GROUND - 34 : GROUND - 115;
+    for (let i = 0; i < n; i++) berry(X + i * 30, y);
     w = n * 30;
   }
-  if (lives < 3 && Math.random() < 0.07) items.push({ type: 'heart', x: X + w + 80, y: GROUND - 115, w: 21, h: 18 });
-  return speed * (0.75 + Math.random() * 0.8) * (1.2 - 0.35 * d) + w + 50;
+  // Herradura = caballo
+  if (player.ride <= 0 && Math.random() < 0.08) shoe(X + w + 70, GROUND - 100);
+  if (lives < 3 && Math.random() < 0.06) items.push({ type: 'heart', x: X + w + 110, y: GROUND - 120, w: 21, h: 18 });
+  return speed * (0.62 + Math.random() * 0.7) * (1.12 - 0.35 * d) + w + 40;
 }
 
 /* ================= Partículas ================= */
@@ -304,11 +355,12 @@ function hurt(kind) {
   const p = player;
   if (kind !== 'pit' && p.inv > 0) return;
   lives--; shake = 0.35; sfx.hit(); vibrate(60);
-  burst(p.x + p.w / 2, Math.min(p.y + p.h / 2, GROUND), ['#ff5fa2', '#ffd23f', '#fff'], 14);
+  burst(p.x + p.w / 2, Math.min(p.y + p.h / 2, GROUND), ['#e3262b', '#ffd23f', '#fff'], 14);
+  if (p.ride > 0) setRide(false);
   if (lives <= 0) { gameOver(); return; }
   p.inv = 1.8;
   if (kind === 'pit') {
-    obstacles = obstacles.filter(o => !(o.type === 'pit' && o.x < p.x + p.w + 60 && o.x + o.w > p.x - 60));
+    obstacles = obstacles.filter(o => !((o.type === 'pit' || o.type === 'plat') && o.x < p.x + p.w + 80 && o.x + o.w > p.x - 60));
     p.y = GROUND - p.h - 80; p.vy = -150; p.jumps = 1; p.onGround = false;
     burst(p.x + p.w / 2, p.y + p.h / 2, ['#fff', '#d8f3ff', '#ffd23f'], 16, 120);
   } else {
@@ -318,66 +370,93 @@ function hurt(kind) {
 
 function updatePlayer(dt) {
   const p = player;
-  p.anim += dt * speed / 38;
+  p.anim += dt * vel / 26;
   if (p.inv > 0) p.inv -= dt;
   p.coyote = p.onGround ? 0.09 : p.coyote - dt;
+  if (p.ride > 0) {
+    p.ride -= dt;
+    if (p.onGround) { p.clop -= dt; if (p.clop <= 0) { p.clop = 0.16; sfx.clop(Math.floor(p.anim) % 2); } }
+    if (p.ride <= 0) {
+      setRide(false); p.inv = 1.2;
+      popup(p.x + 20, p.y - 10, '¡Adiós caballito!', '#fff');
+      burst(p.x + 20, p.y + 30, ['#9a6233', '#fff', '#ffd23f'], 14);
+    }
+  }
 
   const footNow = p.y + p.h;
   if (input.buffer > 0 && footNow <= GROUND + 6) {
+    const boost = p.ride > 0 ? 1.08 : 1;
     if (p.coyote > 0 && p.jumps === 0) {
-      p.vy = -JUMP; p.jumps = 1; p.onGround = false; p.coyote = 0; input.buffer = 0;
-      sfx.jump(); dust(p.x + 8, GROUND);
+      p.vy = -JUMP * boost; p.jumps = 1; p.onGround = false; p.coyote = 0; input.buffer = 0;
+      sfx.jump(); dust(p.x + 8, footNow);
     } else if (p.jumps < 2) {
-      p.vy = -DJUMP; p.jumps = 2; input.buffer = 0;
-      sfx.jump2(); burst(p.x + p.w / 2, p.y + p.h, ['#fff', '#ffd23f', '#ff5fa2'], 8, 90);
+      p.vy = -DJUMP * boost; p.jumps = 2; input.buffer = 0;
+      sfx.jump2(); burst(p.x + p.w / 2, p.y + p.h, ['#fff', '#ffd23f', '#e3262b'], 8, 90);
     }
   }
 
   const prevFoot = p.y + p.h;
-  p.vy = Math.min(p.vy + G * dt, 1400);
+  p.vy = Math.min(p.vy + G * dt, 1500);
   p.y += p.vy * dt;
   const foot = p.y + p.h;
-  const fl = p.x + 13, fr = p.x + p.w - 13;
-  const pitUnder = obstacles.some(o => o.type === 'pit' && fl > o.x && fr < o.x + o.w);
-  if (!pitUnder && p.vy >= 0 && prevFoot <= GROUND + 3 && foot >= GROUND) {
-    if (!p.onGround && p.vy > 300) dust(p.x + 8, GROUND);
-    p.y = GROUND - p.h; p.vy = 0; p.onGround = true; p.jumps = 0;
+  const inset = p.w * 0.27;
+  const fl = p.x + inset, fr = p.x + p.w - inset;
+  // ¿Dónde aterriza? (suelo o plataforma; las plataformas solo frenan cayendo)
+  let landY = null;
+  if (p.vy >= 0) {
+    for (const o of obstacles) {
+      if (o.type !== 'plat') continue;
+      if (fr > o.x && fl < o.x + o.w && prevFoot <= o.y + 4 && foot >= o.y) {
+        if (landY === null || o.y < landY) landY = o.y;
+      }
+    }
+    const pitUnder = obstacles.some(o => o.type === 'pit' && fl > o.x && fr < o.x + o.w);
+    if (landY === null && !pitUnder && prevFoot <= GROUND + 3 && foot >= GROUND) landY = GROUND;
+  }
+  if (landY !== null) {
+    if (!p.onGround && p.vy > 300) dust(p.x + 8, landY);
+    p.y = landY - p.h; p.vy = 0; p.onGround = true; p.jumps = 0;
   } else {
     p.onGround = false;
   }
   if (p.y > GROUND + 40) { hurt('pit'); if (state !== 'play') return; }
 
   // Obstáculos
-  const hb = { x: p.x + 11, y: p.y + 8, w: p.w - 22, h: p.h - 10 };
+  const hb = { x: p.x + p.w * 0.2, y: p.y + 8, w: p.w * 0.6, h: p.h - 12 };
   for (const o of obstacles) {
-    if (o.type === 'pit' || o.dead) continue;
+    if (o.type === 'pit' || o.type === 'plat' || o.dead) continue;
     let ob;
     if (o.type === 'bee') ob = { x: o.x + 3, y: beeY(o) + 2, w: o.w - 6, h: o.h - 4 };
-    else ob = { x: o.x + 4, y: GROUND - o.h + 5, w: o.w - 8, h: o.h - 5 };
-    if (overlap(hb, ob)) {
-      if (o.type === 'bee' && p.vy > 0 && prevFoot <= ob.y + 12) {
-        o.dead = true; p.vy = -560; p.jumps = 1; bonus += 25;
-        sfx.stomp(); burst(o.x + 13, ob.y + 9, ['#ffd23f', '#2a2a2a', '#d8f3ff'], 12);
-        popup(o.x + 13, ob.y - 6, '+25', '#ffd23f');
-      } else {
-        hurt('hit'); if (state !== 'play') return;
-      }
+    else ob = { x: o.x + 4, y: (o.baseY ?? GROUND) - o.h + 5, w: o.w - 8, h: o.h - 5 };
+    if (!overlap(hb, ob)) continue;
+    if (p.ride > 0) {                                   // a caballo: ¡lo atropella todo!
+      o.dead = true; bonus += 15; sfx.stomp(); shake = 0.12;
+      burst(ob.x + ob.w / 2, ob.y + ob.h / 2, ['#3fae4a', '#ffd23f', '#9aa0a8', '#fff'], 12);
+      popup(ob.x + ob.w / 2, ob.y - 6, '+15', '#ffd23f');
+    } else if (o.type === 'bee' && p.vy > 0 && prevFoot <= ob.y + 12) {
+      o.dead = true; p.vy = -580; p.jumps = 1; bonus += 25;
+      sfx.stomp(); burst(o.x + 13, ob.y + 9, ['#ffd23f', '#2a2a2a', '#d8f3ff'], 12);
+      popup(o.x + 13, ob.y - 6, '+25', '#ffd23f');
+    } else {
+      hurt('hit'); if (state !== 'play') return;
     }
   }
-  // Fresas y corazones
-  const cb = { x: p.x + 4, y: p.y, w: p.w - 8, h: p.h };
+  // Fresas, corazones y herraduras
+  const cb = { x: p.x + 2, y: p.y - 4, w: p.w - 4, h: p.h + 4 };
   for (const it of items) {
-    if (it.got) continue;
-    if (overlap(cb, it)) {
-      it.got = true;
-      if (it.type === 'heart') {
-        if (lives < 3) lives++;
-        sfx.heart(); popup(it.x + 10, it.y, '+1 ❤', '#ff5fa2');
-        burst(it.x + 10, it.y + 9, ['#ff5fa2', '#fff'], 12);
-      } else {
-        bonus += 10; sfx.berry(); popup(it.x + 10, it.y, '+10');
-        burst(it.x + 10, it.y + 12, ['#e23b4e', '#ffd23f', '#fff'], 8, 110);
-      }
+    if (it.got || !overlap(cb, it)) continue;
+    it.got = true;
+    if (it.type === 'heart') {
+      if (lives < 3) lives++;
+      sfx.heart(); popup(it.x + 10, it.y, '+1 ❤', '#ff5fa2');
+      burst(it.x + 10, it.y + 9, ['#ff5fa2', '#fff'], 12);
+    } else if (it.type === 'shoe') {
+      if (p.ride <= 0) setRide(true); else p.ride = RIDE_TIME;
+      sfx.horse(); popup(it.x + 10, it.y - 10, '¡A galopar!', '#ffd23f');
+      burst(it.x + 10, it.y + 10, ['#ffd23f', '#fff', '#9a6233'], 18, 200);
+    } else {
+      bonus += 10; sfx.berry(); popup(it.x + 10, it.y, '+10');
+      burst(it.x + 10, it.y + 12, ['#e23b4e', '#ffd23f', '#fff'], 8, 110);
     }
   }
 }
@@ -387,25 +466,26 @@ function update(dt) {
   if (input.buffer > 0) input.buffer -= dt;
   if (shake > 0) shake -= dt;
 
-  const bgSpeed = state === 'play' ? speed : state === 'title' ? 140 : 0;
+  const bgSpeed = state === 'play' ? vel : state === 'title' ? 140 : 0;
   scroll += bgSpeed * dt;
   for (const c of clouds) {
     c.x -= (12 + bgSpeed * 0.08) * c.s * dt;
     if (c.x < -120 * c.s) { c.x = W + 60 + Math.random() * 120; c.y = 20 + Math.random() * Math.max(60, GROUND * 0.45); }
   }
 
-  if (state === 'title') { player.anim += dt * 140 / 38; }
+  if (state === 'title') { player.anim += dt * 140 / 26; }
 
   if (state === 'play') {
-    speed = 230 + Math.min(230, dist * 0.012);
-    dist += speed * dt;
-    spawnTimer -= speed * dt;
+    speed = 270 + Math.min(300, dist * 0.022);
+    vel = speed * (player.ride > 0 ? 1.3 : 1);
+    dist += vel * dt;
+    spawnTimer -= vel * dt;
     if (spawnTimer <= 0) spawnTimer = spawn();
     for (const o of obstacles) {
-      o.x -= (speed + (o.vx || 0)) * dt;
+      o.x -= (vel + (o.vx || 0)) * dt;
       if (o.type === 'bee') o.bob += dt;
     }
-    for (const it of items) it.x -= speed * dt;
+    for (const it of items) it.x -= vel * dt;
     obstacles = obstacles.filter(o => o.x + (o.w || 40) > -80 && !o.dead);
     items = items.filter(i => i.x > -60 && !i.got);
     updatePlayer(dt);
@@ -438,11 +518,9 @@ function drawBackground() {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
   sky.addColorStop(0, '#6cc2ff'); sky.addColorStop(1, '#dff3ff');
   ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, GROUND + 20);
-  // sol
   const sx = W - 110 - safe.r, sy = 95 + safe.t;
   ctx.fillStyle = 'rgba(255,230,120,0.35)'; ctx.beginPath(); ctx.arc(sx, sy, 42, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(sx, sy, 30, 0, Math.PI * 2); ctx.fill();
-  // nubes
   ctx.fillStyle = '#fff';
   for (const c of clouds) {
     const s = c.s * 18;
@@ -471,7 +549,6 @@ function drawGround() {
   let x = -20;
   for (const p of pits) {
     groundSeg(x, p.x);
-    // hoyo
     const g = ctx.createLinearGradient(0, GROUND, 0, H);
     g.addColorStop(0, '#4a2c1a'); g.addColorStop(1, '#1d110a');
     ctx.fillStyle = g; ctx.fillRect(p.x, GROUND, p.w, H - GROUND);
@@ -484,7 +561,6 @@ function drawGround() {
 function groundSeg(x0, x1) {
   if (x1 <= x0) return;
   ctx.fillStyle = '#b0703f'; ctx.fillRect(x0, GROUND, x1 - x0, H - GROUND + 20);
-  // piedritas en la tierra
   ctx.fillStyle = '#93592f';
   const step = 26, start = Math.floor((x0 + scroll) / step);
   for (let k = start; k * step - scroll < x1; k++) {
@@ -492,10 +568,8 @@ function groundSeg(x0, x1) {
     if (sx < x0 || sx + 6 > x1) continue;
     ctx.fillRect(sx, GROUND + 22 + hash(k + 7) * Math.max(10, H - GROUND - 40), 6, 4);
   }
-  // pasto
   ctx.fillStyle = '#5cc94f'; ctx.fillRect(x0, GROUND, x1 - x0, 12);
   ctx.fillStyle = '#3fa53a'; ctx.fillRect(x0, GROUND + 12, x1 - x0, 4);
-  // florecitas
   const fs = 44, fstart = Math.floor((x0 + scroll) / fs);
   for (let k = fstart; k * fs - scroll < x1; k++) {
     const h = hash(k * 3.3);
@@ -508,20 +582,51 @@ function groundSeg(x0, x1) {
   }
 }
 
+function drawPlat(o) {
+  const x = Math.round(o.x), y = Math.round(o.y), w = o.w, h = 22;
+  ctx.fillStyle = '#3b2416'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = '#9a5d33'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#b0703f';
+  for (let i = 0; i < w - 6; i += 22) ctx.fillRect(x + i + 3, y + 12, 16, 7);
+  ctx.fillStyle = '#5cc94f'; ctx.fillRect(x, y, w, 8);
+  ctx.fillStyle = '#3fa53a';
+  ctx.fillRect(x, y + 8, w, 3);
+  for (let i = 4; i < w - 6; i += 14) ctx.fillRect(x + i, y + 11, 5, 3);
+}
+
+function surfaceBelow(p) {
+  let s = GROUND;
+  for (const o of obstacles) if (o.type === 'plat' && p.x + p.w * 0.7 > o.x && p.x + p.w * 0.3 < o.x + o.w && o.y >= p.y + p.h - 2 && o.y < s) s = o.y;
+  return s;
+}
+
 function drawPlayer() {
   const p = player;
-  if (p.inv > 0 && Math.floor(T * 14) % 2 === 0) return;
-  const img = !p.onGround && state !== 'title' ? SPR.jump : (Math.floor(p.anim) % 2 ? SPR.run2 : SPR.run1);
+  const blinking = (p.inv > 0 && Math.floor(T * 14) % 2 === 0) || (p.ride > 0 && p.ride < 1.5 && Math.floor(T * 10) % 2 === 0);
   // sombra
-  if (p.y + p.h <= GROUND + 2) {
-    const hgt = GROUND - (p.y + p.h);
+  const sY = surfaceBelow(p);
+  if (p.y + p.h <= sY + 2) {
+    const hgt = sY - (p.y + p.h);
     ctx.fillStyle = `rgba(0,0,0,${Math.max(0.05, 0.22 - hgt / 600)})`;
-    ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, GROUND + 2, 18 - Math.min(10, hgt / 15), 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, sY + 2, p.w * 0.45 - Math.min(10, hgt / 15), 4, 0, 0, Math.PI * 2); ctx.fill();
   }
-  spr(img, p.x, p.y);
+  if (blinking && p.ride <= 0) return;
+  if (p.ride > 0) {
+    const hy = p.y + RIDER_UP;
+    const gal = !p.onGround ? 1 : Math.floor(p.anim / 1.5) % 2;
+    const dy = gal ? 0 : 2;
+    spr(gal ? SPR.horse1 : SPR.horse2, p.x, hy + dy, HS);
+    if (blinking) ctx.globalAlpha = 0.5;
+    drawGirl(p.x + SEAT_X - GIRL_W / 2, hy + SEAT_Y - LEG * GS + dy, 'sit', 0);
+    ctx.globalAlpha = 1;
+  } else {
+    const mode = state === 'title' ? 'run' : (!p.onGround ? 'jump' : 'run');
+    drawGirl(p.x, p.y, mode, p.anim);
+  }
 }
 
 function drawObjects() {
+  for (const o of obstacles) if (o.type === 'plat') drawPlat(o);
   for (const o of obstacles) {
     if (o.type === 'bush') spr(SPR.bush, o.x, GROUND - 24);
     else if (o.type === 'rock') spr(SPR.rock, o.x, GROUND - 36);
@@ -529,7 +634,11 @@ function drawObjects() {
   }
   for (const it of items) {
     const bob = Math.sin(T * 5 + it.x * 0.05) * 3;
-    spr(it.type === 'heart' ? SPR.heart : SPR.berry, it.x, it.y + bob);
+    if (it.type === 'shoe') {
+      ctx.fillStyle = 'rgba(255,230,120,0.45)';
+      ctx.beginPath(); ctx.arc(it.x + 10, it.y + 10 + bob, 18 + Math.sin(T * 8) * 2, 0, Math.PI * 2); ctx.fill();
+    }
+    spr(it.type === 'heart' ? SPR.heart : it.type === 'shoe' ? SPR.shoe : SPR.berry, it.x, it.y + bob);
   }
 }
 
@@ -558,6 +667,12 @@ function drawHUD() {
     }
     ctx.globalAlpha = 1;
     text(String(score), W / 2, top, 28);
+    if (player.ride > 0) {           // barra del caballo
+      const bw = 90, bx = W / 2 - bw / 2, by = top + 24;
+      spr(SPR.shoe, bx - 26, by - 6, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; rrect(bx, by, bw, 9, 4); ctx.fill();
+      ctx.fillStyle = '#ffd23f'; rrect(bx, by, bw * Math.max(0, player.ride / RIDE_TIME), 9, 4); ctx.fill();
+    }
   }
   const m = muteBtnPos();
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -567,57 +682,69 @@ function drawHUD() {
   ctx.fillText(muted ? '🔇' : '🔊', m.x, m.y + 1);
 }
 
-function panel(h) {
-  const w = Math.min(340, W - 40);
+function drawPortrait(x, y, s) {
+  if (!ready(IMG.portrait)) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  rrect(x, y, s, s, s * 0.2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = Math.max(4, s * 0.05); ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.clip(); ctx.drawImage(IMG.portrait, x, y, s, s);
+  ctx.restore();
+}
+
+function panel(w, h) {
   const x = (W - w) / 2, y = Math.max(safe.t + 64, (GROUND - h) / 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
   rrect(x, y, w, h, 22); ctx.fill();
-  ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = '#e3262b'; ctx.lineWidth = 4; ctx.stroke();
   return { x, y, w, h };
 }
 
-const portrait = new Image();
-portrait.src = 'icon-512.png';
 function drawTitle() {
-  // En vertical hay espacio para el retrato encima del título
-  const roomy = GROUND > 520;
-  const cy = roomy ? Math.max(safe.t + 260, GROUND * 0.45) : Math.max(safe.t + 110, GROUND * 0.36);
   const wob = Math.sin(T * 3) * 4;
-  if (roomy && portrait.complete && portrait.naturalWidth) {
-    const s = 150, x = W / 2 - s / 2, y = cy - 80 - s + wob * 0.5;
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    rrect(x, y, s, s, 34); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.lineWidth = 8; ctx.strokeStyle = '#fff'; ctx.stroke();
-    ctx.clip(); ctx.drawImage(portrait, x, y, s, s);
-    ctx.restore();
+  const tall = GROUND > 520;
+  let cx = W / 2, cy;
+  if (tall) {                                    // vertical: retrato arriba, texto abajo
+    cy = Math.max(safe.t + 290, GROUND * 0.47);
+    drawPortrait(W / 2 - 85, cy - 75 - 170 + wob * 0.5, 170);
+  } else {                                       // horizontal: retrato a la izquierda
+    const s = Math.min(170, GROUND - safe.t - 50);
+    const px = Math.max(PX + GIRL_W + 24, W / 2 - 290);
+    drawPortrait(px, (GROUND - s) / 2 + 6 + wob * 0.5, s);
+    cx = (px + s + W - safe.r) / 2 + 10;
+    cy = Math.max(safe.t + 70, GROUND * 0.27);
   }
-  text('Inesita', W / 2, cy + wob, Math.min(78, W * 0.17), '#e3262b', 'center', '#fff');
-  const k = Math.min(1, (GROUND - 14 - cy) / 196); // comprime en horizontal
-  text('¡Corre, salta y junta fresas!', W / 2, cy + 52 * k, 18, '#fff', 'center', '#6a2c70');
-  if (Math.floor(T * 2) % 2 === 0) text('Toca para jugar', W / 2, cy + 100 * k, 26, '#ffd23f', 'center', '#6a2c70');
-  text('Toca = saltar · Toca en el aire = doble salto', W / 2, cy + 142 * k, 14, '#fff', 'center', '#3d6a8a');
-  text('Salta encima de las abejas 🐝', W / 2, cy + 164 * k, 14, '#fff', 'center', '#3d6a8a');
-  if (best > 0) text('Récord: ' + best, W / 2, cy + 192 * k, 17, '#fff', 'center', '#6a2c70');
+  const k = Math.min(1, (GROUND - 14 - cy) / 214);
+  text('Inesita', cx, cy + wob, Math.min(72, W * 0.17), '#e3262b', 'center', '#fff');
+  text('¡Corre, salta y junta fresas!', cx, cy + 50 * k, 18, '#fff', 'center', '#6a2c70');
+  if (Math.floor(T * 2) % 2 === 0) text('Toca para jugar', cx, cy + 96 * k, 26, '#ffd23f', 'center', '#6a2c70');
+  text('Toca = saltar · Otra vez en el aire = doble salto', cx, cy + 136 * k, 13, '#fff', 'center', '#3d6a8a');
+  text('Pisa las abejas 🐝 · Herradura = ¡caballo! 🐴', cx, cy + 158 * k, 13, '#fff', 'center', '#3d6a8a');
+  if (best > 0) text('Récord: ' + best, cx, cy + 192 * k, 17, '#fff', 'center', '#6a2c70');
 }
 
 function drawOver() {
-  const b = panel(210);
-  const cx = W / 2;
-  text('¡Ay, no!', cx, b.y + 42, 38, '#ff5fa2', 'center', '#fff');
-  ctx.fillStyle = '#6a2c70'; ctx.font = `800 22px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText('Puntos: ' + score, cx, b.y + 90);
-  ctx.font = `700 17px ${FONT}`;
-  ctx.fillText(newBest ? '⭐ ¡Nuevo récord! ⭐' : 'Récord: ' + best, cx, b.y + 122);
+  const b = panel(Math.min(360, W - 30), 214);
+  const ps = 96;
+  drawPortrait(b.x + 16, b.y + 18, ps);
+  const tx = b.x + 16 + ps + (b.w - 16 - ps) / 2;
+  text('¡Ay, no!', tx, b.y + 42, 34, '#e3262b', 'center', '#fff');
+  ctx.fillStyle = '#6a2c70'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 21px ${FONT}`; ctx.fillText('Puntos: ' + score, tx, b.y + 84);
+  ctx.font = `700 15px ${FONT}`;
+  ctx.fillText(newBest ? '⭐ ¡Nuevo récord! ⭐' : 'Récord: ' + best, tx, b.y + 113);
   if (performance.now() - overAt > 700 && Math.floor(T * 2) % 2 === 0)
-    text('Toca para jugar otra vez', cx, b.y + 170, 20, '#ffd23f', 'center', '#6a2c70');
+    text('Toca para jugar otra vez', W / 2, b.y + 172, 20, '#ffd23f', 'center', '#6a2c70');
 }
 
 function drawPaused() {
-  const b = panel(130);
-  text('Pausa', W / 2, b.y + 45, 36, '#ff5fa2', 'center', '#fff');
-  ctx.fillStyle = '#6a2c70'; ctx.font = `700 18px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText('Toca para seguir', W / 2, b.y + 95);
+  const b = panel(Math.min(300, W - 30), 130);
+  drawPortrait(b.x + 16, b.y + 17, 96);
+  const tx = b.x + 16 + 96 + (b.w - 112) / 2;
+  text('Pausa', tx, b.y + 45, 32, '#e3262b', 'center', '#fff');
+  ctx.fillStyle = '#6a2c70'; ctx.font = `700 16px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillText('Toca para seguir', tx, b.y + 90);
 }
 
 function render() {
@@ -632,6 +759,7 @@ function render() {
   if (!sunk) drawPlayer();
   drawFX();
   ctx.setTransform(DPR * SCALE, 0, 0, DPR * SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   drawHUD();
   if (state === 'title') drawTitle();
   else if (state === 'over') drawOver();
